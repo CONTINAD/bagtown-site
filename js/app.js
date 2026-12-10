@@ -119,12 +119,20 @@ function addLabel({ i, title, sub, you }) {
   const L = { i, el, you }; LBL.push(L); return L;
 }
 const v3 = new THREE.Vector3();
+let uiRects = [], uiT = 0;
+const underUI = (x, y) => uiRects.some((r) => x > r.left - 40 && x < r.right + 40 && y > r.top - 30 && y < r.bottom + 70);
 function placeLabels() {
+  if (performance.now() - uiT > 500) {
+    uiT = performance.now();
+    uiRects = ['.wordmark', '.tag', '.cityline', '.stats', '.find', '.log', '.card'].map((q) => document.querySelector(q))
+      .filter((el) => el && !el.hidden).map((el) => el.getBoundingClientRect());
+  }
   const placed = [];
   for (const L of [...LBL].sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0))) {
     const p = city.project(city.topOf(L.i, v3));
     let show = !p.behind && city.h[L.i] >= city.hTarget[L.i] * 0.9;
     if (show && placed.some((q) => Math.abs(q.x - p.x) < 120 && Math.abs(q.y - p.y) < 44)) show = false;
+    if (show && !L.you && underUI(p.x, p.y - 50)) show = false;
     if (show) placed.push(p);
     L.el.style.opacity = show ? 1 : 0;
     L.el.style.transform = `translate(${p.x}px, ${p.y}px)`;
@@ -134,7 +142,7 @@ function placeLabels() {
     const P = pops[k]; const age = (now - P.t0) / 2400;
     if (age >= 1) { P.el.remove(); pops.splice(k, 1); continue; }
     const p = city.project(city.topOf(P.i, v3));
-    P.el.style.opacity = p.behind ? 0 : Math.min(1, (1 - age) * 2.2);
+    P.el.style.opacity = p.behind || underUI(p.x, p.y - 20) ? 0 : Math.min(1, (1 - age) * 2.2);
     P.el.style.transform = `translate(${p.x}px, ${p.y - 10 - age * 34}px) translate(-50%, -100%)`;
   }
 }

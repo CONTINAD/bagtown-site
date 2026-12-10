@@ -294,7 +294,7 @@ export class City {
     if (f > 1) f = 1 + 0.32 * Math.log2(f);
     else {
       const lg = Math.max(0, Math.log(this.amount[i] / this.amin) / this.logSpan);
-      f = 0.55 * Math.pow(f, 0.56) + 0.45 * lg * lg;
+      f = 0.66 * Math.pow(f, 0.56) + 0.34 * lg * lg * lg;
     }
     return Math.max(FLOOR * 0.5, 0.04 + this.hmax * f);
   }
